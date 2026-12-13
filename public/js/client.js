@@ -31,7 +31,25 @@
    nativeNodes.push({item,anchor:a,node:nodeOf(a),parent:nodeOf(a).parentElement});return item;
   }).filter(Boolean);
  }
- function request(method,data,cb){if(!api)return cb(Error('API unavailable'));let finished=false;const timer=setTimeout(()=>{if(!finished){finished=true;cb(new Error('Request timed out'));}},12000);const done=(err,res)=>{if(finished)return;finished=true;clearTimeout(timer);cb(err,res);};api[method]('/plugins/personal-navigation',data||{},done);}
+ function request(method,data,cb){
+  let finished=false;
+  const timer=setTimeout(()=>{if(!finished){finished=true;cb(new Error('Request timed out'));}},12000);
+  const done=(err,res)=>{if(finished)return;finished=true;clearTimeout(timer);cb(err,res);};
+  const cfg=window.config||{};
+  const url=(cfg.relative_path||'')+'/api/v3/plugins/personal-navigation';
+  const options={method:method.toUpperCase(),credentials:'same-origin',headers:{Accept:'application/json'}};
+  if(method==='post'){
+   if(!cfg.csrf_token)return done(new Error('CSRF token unavailable'));
+   options.headers['Content-Type']='application/json';
+   options.headers['x-csrf-token']=cfg.csrf_token;
+   options.body=JSON.stringify(data||{});
+  }
+  fetch(url,options).then(async response=>{
+   const payload=await response.json();
+   if(!response.ok)throw new Error(payload?.status?.message||payload?.error||('HTTP '+response.status));
+   done(null,payload&&payload.response?payload.response:payload);
+  }).catch(done);
+ }
  function status(msg,err){const e=document.getElementById('pn-status');if(e){e.textContent=msg||'';e.classList.toggle('is-error',!!err);}}
  function save(){if(saving){saveAgain=true;return;}saving=true;status('שומר…');request('post',{items},err=>{saving=false;if(err){status('השמירה נכשלה. נסה שוב.',true);return;}if(saveAgain){saveAgain=false;save();}else status('השינויים נשמרו בחשבון שלך');});}
  function merge(stored){
@@ -102,10 +120,10 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('is-open'))close();});
  }
  function open(){createModal();const m=document.getElementById(MID);m.classList.add('is-open');m.setAttribute('aria-hidden','false');document.body.classList.add('pn-modal-open');status('טוען את ההגדרות…');
-  request('get',{},(err,res)=>{if(err)return status('לא הצלחתי לטעון את ההגדרות. ודא שאתה מחובר.',true);merge(Array.isArray(res.items)?res.items:[]);apply();render();status('ההגדרות נטענו מהחשבון שלך.');});m.querySelector('.pn-modal__close').focus();}
+  request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] settings load failed',err);return status('טעינת ההגדרות נכשלה: '+err.message,true);}merge(Array.isArray(res.items)?res.items:[]);apply();render();status('ההגדרות נטענו מהחשבון שלך.');});m.querySelector('.pn-modal__close').focus();}
  function close(){const m=document.getElementById(MID);if(m){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.classList.remove('pn-modal-open');}}
  function findTheme(){return Array.from(document.querySelectorAll('#header a,#header button,nav a,nav button')).find(e=>!e.closest('#'+MID)&&theme(e));}
  function insertButton(){if(document.getElementById(BID))return true;const main=document.querySelector('#main-nav');if(!main)return false;const li=make('li','nav-item');li.dataset.pnTrigger='1';const b=make('button','nav-link btn btn-link');b.type='button';b.id=BID;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',MID);b.innerHTML='<i class="fa fa-list-ul" aria-hidden="true"></i> <span class="pn-trigger-label">התפריט שלי</span>';b.addEventListener('click',open);li.append(b);main.append(li);createModal();return true;}
- function start(){const loader=window.app&&typeof window.app.require==='function'?window.app.require('api'):null;if(loader&&typeof loader.then==='function'){loader.then(a=>{api=a;request('get',{},(err,res)=>{if(err)return;merge(Array.isArray(res.items)?res.items:[]);apply();});}).catch(err=>console.error('[personal-navigation] API module failed to load',err));}insertButton();new MutationObserver(()=>{if(!document.getElementById(BID))insertButton();}).observe(document.body,{childList:true,subtree:true});}
+ function start(){request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] initial load failed',err);return;}merge(Array.isArray(res.items)?res.items:[]);apply();});insertButton();new MutationObserver(()=>{if(!document.getElementById(BID))insertButton();}).observe(document.body,{childList:true,subtree:true});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 }());
