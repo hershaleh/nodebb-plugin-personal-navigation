@@ -7,6 +7,7 @@
     let api = null;
     let items = [];
     let saving = false;
+    let saveAgain = false;
 
     function normalize(value) {
         return String(value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
@@ -51,18 +52,24 @@
     }
 
     function saveItems() {
-        if (saving) return;
+        if (saving) {
+            saveAgain = true;
+            return;
+        }
         saving = true;
         status('שומר…');
-        request('post', { items }, (err, response) => {
+        request('post', { items }, (err) => {
             saving = false;
             if (err) {
                 status('השמירה נכשלה. נסה שוב.', true);
                 return;
             }
-            if (response && Array.isArray(response.items)) items = response.items;
+            if (saveAgain) {
+                saveAgain = false;
+                saveItems();
+                return;
+            }
             status('השינויים נשמרו בחשבון שלך');
-            renderItems();
         });
     }
 
@@ -87,7 +94,13 @@
             const label = normalize(anchor.textContent);
             const href = anchor.getAttribute('href');
             if (!label || !href || href === '#' || isThemeControl(anchor)) return;
-            const absolute = new URL(href, window.location.origin);
+            let absolute;
+            try {
+                absolute = new URL(href, window.location.origin);
+            } catch (err) {
+                return;
+            }
+            if (!['http:', 'https:'].includes(absolute.protocol)) return;
             const url = absolute.origin === window.location.origin ?
                 absolute.pathname + absolute.search + absolute.hash : absolute.href;
             const key = label + '|' + url;
