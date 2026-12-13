@@ -32,12 +32,31 @@
   items=native.concat(custom);
  }
  function apply(){
-  const live=discover(),map=new Map(live.map(x=>[x.id,x])),groups=new Map();
-  items.filter(x=>x.kind==='native'&&map.has(x.id)).forEach(x=>{const e=map.get(x.id);e.node.style.display=x.enabled===false?'none':'';if(!groups.has(e.parent))groups.set(e.parent,[]);groups.get(e.parent).push(e.node);});
-  groups.forEach((nodes,parent)=>nodes.forEach(n=>parent.appendChild(n)));
-  document.querySelectorAll('[data-pn-custom="1"]').forEach(n=>n.remove());
-  const first=nativeNodes.find(x=>x.node.isConnected);
-  if(first)items.filter(x=>x.kind!=='native'&&x.enabled!==false).forEach(x=>{const li=make('li','pn-native-custom');li.dataset.pnCustom='1';const a=make('a',first.anchor.className||'',x.label);a.href=x.url;if(/^https?:\/\//i.test(x.url)){a.target='_blank';a.rel='noopener noreferrer';}li.appendChild(a);first.parent.appendChild(li);});
+  const live=discover(),map=new Map(live.map(x=>[x.id,x]));
+  const groups=new Map();
+  items.filter(x=>x.kind==='native'&&map.has(x.id)).forEach(x=>{
+   const e=map.get(x.id);e.node.style.display=x.enabled===false?'none':'';
+   if(!groups.has(e.parent))groups.set(e.parent,[]);
+   groups.get(e.parent).push(e.node);
+  });
+  const mainParent=groups.keys().next().value;
+  groups.forEach((nodes,parent)=>{
+   if(parent===mainParent){
+    const sequence=[];
+    items.forEach(x=>{
+     if(x.kind==='native'&&map.has(x.id)&&map.get(x.id).parent===parent)sequence.push(map.get(x.id).node);
+     else if(x.kind!=='native'&&x.enabled!==false){
+      const li=make('li','pn-native-custom');li.dataset.pnCustom='1';
+      const reference=nativeNodes.find(n=>n.parent===parent);
+      const a=make('a',reference?reference.anchor.className:'',x.label);a.href=x.url;
+      if(/^https?:\/\//i.test(x.url)){a.target='_blank';a.rel='noopener noreferrer';}
+      li.appendChild(a);sequence.push(li);
+     }
+    });
+    sequence.forEach(n=>parent.appendChild(n));
+   } else nodes.forEach(n=>parent.appendChild(n));
+  });
+  document.querySelectorAll('[data-pn-custom="1"]').forEach(n=>{if(!n.isConnected||!groups.size)n.remove();});
  }
  function render(){
   const list=document.getElementById('pn-items');if(!list)return;list.replaceChildren();
@@ -51,7 +70,7 @@
    row.append(details,actions);list.append(row);
   });
  }
- function move(i,d){const j=i+d;if(j<0||j>=items.length)return;if(items[i].kind!==items[j].kind){status('פריטי התפריט המקורי והקישורים האישיים מנוהלים בנפרד.');return;}[items[i],items[j]]=[items[j],items[i]];apply();render();save();}
+ function move(i,d){const j=i+d;if(j<0||j>=items.length)return;[items[i],items[j]]=[items[j],items[i]];apply();render();save();}
  function add(label,url){
   label=String(label||'').trim().slice(0,60);url=String(url||'').trim().slice(0,2048);if(!label||!url)return status('יש למלא גם שם וגם כתובת.',true);
   if(url.startsWith('//')||url.startsWith('\\\\'))return status('כתובת הקישור אינה תקינה.',true);
