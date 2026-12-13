@@ -137,3 +137,17 @@ body.pn-modal-open { overflow: hidden; }
 .pn-icon-option { display:grid; place-items:center; min-height:42px; border:1px solid transparent; border-radius:7px; background:var(--bs-tertiary-bg,#f8f9fa); color:inherit; font-size:1.15rem; cursor:pointer; }
 .pn-icon-option:hover,.pn-icon-option.selected { border-color:var(--bs-primary,#0d6efd); color:var(--bs-primary,#0d6efd); }
 .pn-native-custom i { margin-inline-end:.55rem; }
+
+
+/* Harmony sidebar: in compact mode keep every navigation item icon-only. */
+nav[component="sidebar/left"]:not(.open) #main-nav .pn-native-custom .nav-text,
+nav[component="sidebar/left"]:not(.open) .pn-personal-navigation-trigger .pn-trigger-label {
+    display: none !important;
+}
+nav[component="sidebar/left"]:not(.open) #main-nav .pn-native-custom .nav-link,
+nav[component="sidebar/left"]:not(.open) .pn-personal-navigation-trigger .nav-link {
+    justify-content: center;
+}
+.pn-personal-navigation-trigger { min-width: 0; }
+.pn-personal-navigation-trigger .nav-link { border: 0; background: transparent; color: inherit; }
+.pn-native-custom .nav-link { text-decoration: none; }
