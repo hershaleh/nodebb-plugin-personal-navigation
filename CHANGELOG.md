@@ -1,9 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Reworked the plugin to customize the native NodeBB navigation per user.
+- Added per-user visibility and ordering preferences for detected navigation entries.
+- Added personal links directly to the forum navigation.
+- Kept settings server-side and isolated by user ID.
+
 ## 0.1.0
 
-- Initial personal shortcut manager for NodeBB 4+.
-- Add links from forum navigation or create custom links.
-- Reorder, enable/disable, and remove personal shortcuts.
-- Persist each user's shortcuts server-side through authenticated plugin API routes.
-- Hebrew RTL responsive interface.
+- Initial personal navigation shortcut dialog and per-user storage.
