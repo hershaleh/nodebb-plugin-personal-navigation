@@ -92,14 +92,12 @@ body.pn-modal-open { overflow: hidden; }
 .pn-shortcuts-empty { grid-column: 1 / -1; }
 
 
-/* Keep the added navigation item compact when the responsive navbar is collapsed. */
-@media (max-width: 767.98px) {
-    .navbar-collapse:not(.show) #personal-navigation-trigger span,
-    .navbar-collapse.collapsing #personal-navigation-trigger span,
-    .navbar-collapse:not(.show) #personal-navigation-trigger .pn-trigger-label,
-    .navbar-collapse.collapsing #personal-navigation-trigger .pn-trigger-label {
-        display: none !important;
-    }
+/* Hide only the text label while the responsive navigation is collapsed. */
+.navbar-collapse:not(.show) #personal-navigation-trigger span,
+.navbar-collapse.collapsing #personal-navigation-trigger span,
+.navbar-collapse:not(.show) #personal-navigation-trigger .pn-trigger-label,
+.navbar-collapse.collapsing #personal-navigation-trigger .pn-trigger-label {
+    display: none !important;
 }
 #personal-navigation-trigger {
     min-width: 0;
