@@ -102,3 +102,12 @@ body.pn-modal-open { overflow: hidden; }
 #personal-navigation-trigger {
     min-width: 0;
 }
+
+/* Persona / Bootstrap responsive navigation: keep the trigger icon, hide its label when collapsed. */
+#nav-dropdown:not(.show) #personal-navigation-trigger .pn-trigger-label,
+#nav-dropdown.collapsing #personal-navigation-trigger .pn-trigger-label,
+.navbar-collapse:not(.show) #personal-navigation-trigger .pn-trigger-label,
+.navbar-collapse.collapsing #personal-navigation-trigger .pn-trigger-label {
+  display: none !important;
+}
+#personal-navigation-trigger { min-width: 0; }
