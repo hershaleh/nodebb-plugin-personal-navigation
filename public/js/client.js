@@ -6,7 +6,7 @@
     const THEME_LABELS = ['עיצובים', 'themes', 'theme'];
 
     function normalize(value) {
-        return String(value || '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+        return String(value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
     }
 
     function isThemeControl(element) {
@@ -29,8 +29,7 @@
         );
 
         return Array.from(candidates).find((element) =>
-            !element.closest('#' + MODAL_ID) &&
-            isThemeControl(element)
+            !element.closest('#' + MODAL_ID) && isThemeControl(element)
         );
     }
 
@@ -88,7 +87,7 @@
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('pn-modal-open');
-        modal.querySelector('[data-pn-close]').focus();
+        modal.querySelector('.pn-modal__close').focus();
     }
 
     function closeModal() {
@@ -107,7 +106,7 @@
         }
 
         const themeControl = findThemeControl();
-        if (!themeControl) {
+        if (!themeControl || !themeControl.parentElement) {
             return false;
         }
 
@@ -120,8 +119,6 @@
         button.innerHTML = '<i class="fa fa-list-ul" aria-hidden="true"></i> <span>התפריט שלי</span>';
         button.addEventListener('click', openModal);
 
-        // Keep the same menu/list structure and place the new item immediately
-        // before the existing Themes/עיצובים control.
         const themeItem = themeControl.closest('li, .dropdown-item, .list-group-item');
         if (themeItem && themeItem.parentElement) {
             const item = document.createElement(themeItem.tagName.toLowerCase());
@@ -139,7 +136,6 @@
     function start() {
         insertButton();
 
-        // NodeBB uses client-side page navigation; retry when header content changes.
         const observer = new MutationObserver(() => {
             if (!document.getElementById(BUTTON_ID)) {
                 insertButton();
