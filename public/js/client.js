@@ -40,7 +40,10 @@
    if(!groups.has(e.parent))groups.set(e.parent,[]);
    groups.get(e.parent).push(e.node);
   });
-  const mainParent=groups.keys().next().value;
+  const themeControl=findTheme();
+  const themeNode=themeControl&&nodeOf(themeControl);
+  const mainParent=groups.keys().next().value||(themeNode&&themeNode.parentElement);
+  if(mainParent&&!groups.has(mainParent))groups.set(mainParent,[]);
   groups.forEach((nodes,parent)=>{
    if(parent===mainParent){
     const sequence=[];
