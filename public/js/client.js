@@ -63,7 +63,7 @@
  }
  function apply(){
   document.querySelectorAll('[data-pn-custom="1"]').forEach(n=>n.remove());
-  const live=discover(),map=new Map(live.map(x=>[x.id,x]));
+  discover();const map=new Map(nativeNodes.map(n=>[n.item.id,n]));
   const groups=new Map();
   items.filter(x=>x.kind==='native'&&map.has(x.id)).forEach(x=>{
    const e=map.get(x.id);e.node.style.display=x.enabled===false?'none':'';
