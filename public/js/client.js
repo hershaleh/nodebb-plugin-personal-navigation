@@ -25,7 +25,7 @@
   return all.filter(a=>{const n=nodeOf(a);if(seen.has(n))return false;seen.add(n);return true;});
  }
  function discover(){
-  nativeNodes=[];return candidates().map(a=>{const label=String(a.textContent||a.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim(),href=a.getAttribute('href')||'';if(!label)return null;let url=href||'#';
+  nativeNodes=[];return candidates().map(a=>{const label=String(a.getAttribute('aria-label')||a.querySelector('.nav-text')?.textContent||a.textContent||'').replace(/\s+/g,' ').trim(),href=a.getAttribute('href')||'';if(!label)return null;let url=href||'#';
    if(href&&href!=='#'){try{const p=new URL(href,location.origin);if(!['http:','https:'].includes(p.protocol))return null;url=p.origin===location.origin?p.pathname+p.search+p.hash:p.href;}catch(e){return null;}}
    const key=hash(label.toLocaleLowerCase()+'|'+url),item={id:'native-'+key,kind:'native',key,label:label.slice(0,60),url,enabled:true};
    nativeNodes.push({item,anchor:a,node:nodeOf(a),parent:nodeOf(a).parentElement});return item;
