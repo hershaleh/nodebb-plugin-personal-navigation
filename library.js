@@ -49,9 +49,11 @@ plugin.addRoutes = async ({ router, middleware, helpers }) => {
     db.getObject(KEY_PREFIX + req.uid),
     meta.settings.get(SETTINGS_ID),
    ]);
+   const allowExternalLinks = settings.allowExternalLinks === 'on';
+   const savedItems = stored && Array.isArray(stored.items) ? stored.items : [];
    helpers.formatApiResponse(200, res, {
-    items: stored && Array.isArray(stored.items) ? stored.items : [],
-    allowExternalLinks: settings.allowExternalLinks === 'on',
+    items: allowExternalLinks ? savedItems : savedItems.filter(item => item.kind === 'native' || String(item.url || '').startsWith('/')),
+    allowExternalLinks,
    });
   } catch (err) { helpers.formatApiResponse(500, res, err); }
  });
