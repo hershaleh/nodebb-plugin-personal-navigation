@@ -45,10 +45,11 @@
    options.body=JSON.stringify(data||{});
   }
   fetch(url,options).then(async response=>{
-   const payload=await response.json();
+   let payload;
+   try{payload=await response.json();}catch(e){throw new Error('תגובת השרת אינה JSON תקין (HTTP '+response.status+')');}
    if(!response.ok)throw new Error(payload?.status?.message||payload?.error||('HTTP '+response.status));
-   done(null,payload&&payload.response?payload.response:payload);
-  }).catch(done);
+   return payload&&payload.response?payload.response:payload;
+  }).then(result=>done(null,result),done);
  }
  function status(msg,err){const e=document.getElementById('pn-status');if(e){e.textContent=msg||'';e.classList.toggle('is-error',!!err);}}
  function save(){if(saving){saveAgain=true;return;}saving=true;status('שומר…');request('post',{items},err=>{saving=false;if(err){status('השמירה נכשלה. נסה שוב.',true);return;}if(saveAgain){saveAgain=false;save();}else status('השינויים נשמרו בחשבון שלך');});}
@@ -120,10 +121,10 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('is-open'))close();});
  }
  function open(){createModal();const m=document.getElementById(MID);m.classList.add('is-open');m.setAttribute('aria-hidden','false');document.body.classList.add('pn-modal-open');status('טוען את ההגדרות…');
-  request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] settings load failed',err);return status('טעינת ההגדרות נכשלה: '+err.message,true);}merge(Array.isArray(res.items)?res.items:[]);apply();render();status('ההגדרות נטענו מהחשבון שלך.');});m.querySelector('.pn-modal__close').focus();}
+  request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] settings load failed',err);return status('טעינת ההגדרות נכשלה: '+err.message,true);}try{merge(Array.isArray(res.items)?res.items:[]);apply();render();status('ההגדרות נטענו מהחשבון שלך.');}catch(e){console.error('[personal-navigation] render failed',e);status('הטעינה נכשלה בזמן בניית הרשימה: '+(e&&e.message||e),true);}});m.querySelector('.pn-modal__close').focus();}
  function close(){const m=document.getElementById(MID);if(m){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.classList.remove('pn-modal-open');}}
  function findTheme(){return Array.from(document.querySelectorAll('#header a,#header button,nav a,nav button')).find(e=>!e.closest('#'+MID)&&theme(e));}
  function insertButton(){if(document.getElementById(BID))return true;const main=document.querySelector('#main-nav');if(!main)return false;const li=make('li','nav-item');li.dataset.pnTrigger='1';const b=make('button','nav-link btn btn-link');b.type='button';b.id=BID;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',MID);b.innerHTML='<i class="fa fa-list-ul" aria-hidden="true"></i> <span class="pn-trigger-label">התפריט שלי</span>';b.addEventListener('click',open);li.append(b);main.append(li);createModal();return true;}
- function start(){request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] initial load failed',err);return;}merge(Array.isArray(res.items)?res.items:[]);apply();});insertButton();new MutationObserver(()=>{if(!document.getElementById(BID))insertButton();}).observe(document.body,{childList:true,subtree:true});}
+ function start(){request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] initial load failed',err);return;}try{merge(Array.isArray(res.items)?res.items:[]);apply();}catch(e){console.error('[personal-navigation] initial discovery failed',e);}});insertButton();new MutationObserver(()=>{if(!document.getElementById(BID))insertButton();}).observe(document.body,{childList:true,subtree:true});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 }());
