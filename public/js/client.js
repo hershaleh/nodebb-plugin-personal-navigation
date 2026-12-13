@@ -32,6 +32,7 @@
   items=native.concat(custom);
  }
  function apply(){
+  document.querySelectorAll('[data-pn-custom="1"]').forEach(n=>n.remove());
   const live=discover(),map=new Map(live.map(x=>[x.id,x]));
   const groups=new Map();
   items.filter(x=>x.kind==='native'&&map.has(x.id)).forEach(x=>{
@@ -56,7 +57,6 @@
     sequence.forEach(n=>parent.appendChild(n));
    } else nodes.forEach(n=>parent.appendChild(n));
   });
-  document.querySelectorAll('[data-pn-custom="1"]').forEach(n=>{if(!n.isConnected||!groups.size)n.remove();});
  }
  function render(){
   const list=document.getElementById('pn-items');if(!list)return;list.replaceChildren();
