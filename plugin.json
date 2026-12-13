@@ -12,8 +12,20 @@
   ],
   "hooks": [
     {
+      "hook": "static:app.load",
+      "method": "init"
+    },
+    {
+      "hook": "filter:admin.header.build",
+      "method": "addAdminNavigation"
+    },
+    {
       "hook": "static:api.routes",
       "method": "addRoutes"
     }
-  ]
+  ],
+  "templates": "public/templates",
+  "modules": {
+    "../admin/plugins/personal-navigation.js": "./public/js/admin.js"
+  }
 }
