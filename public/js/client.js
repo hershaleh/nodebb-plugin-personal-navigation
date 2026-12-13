@@ -54,7 +54,7 @@
         if (saving) return;
         saving = true;
         status('שומר…');
-        request('put', { items }, (err, response) => {
+        request('post', { items }, (err, response) => {
             saving = false;
             if (err) {
                 status('השמירה נכשלה. נסה שוב.', true);
