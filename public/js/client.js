@@ -99,7 +99,29 @@
         });
     }
 
+    function renderShortcuts() {
+        const area = document.getElementById('pn-shortcuts');
+        if (!area) return;
+        area.replaceChildren();
+        const active = items.filter((item) => item.enabled !== false);
+        if (!active.length) {
+            area.appendChild(make('div', 'pn-empty pn-shortcuts-empty', 'אין כרגע קיצורי דרך פעילים.'));
+            return;
+        }
+        active.forEach((item) => {
+            const link = make('a', 'pn-shortcut', item.label);
+            link.href = item.url;
+            link.title = item.url;
+            if (/^https?:\\/\\//i.test(item.url)) {
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+            }
+            area.appendChild(link);
+        });
+    }
+
     function renderItems() {
+        renderShortcuts();
         const list = document.getElementById('pn-items');
         if (!list) return;
         list.replaceChildren();
@@ -195,8 +217,11 @@
                     <button type="button" class="pn-modal__close" aria-label="סגירה" data-pn-close>&times;</button>
                 </header>
                 <div class="pn-modal__body">
-                    <div class="pn-section-title">הפריטים שלי</div>
-                    <p class="pn-help">אפשר לשנות את הסדר, להסתיר פריט או להסיר אותו. השינויים נשמרים בחשבון שלך.</p>
+                    <div class="pn-section-title">קיצורי הדרך שלך</div>
+                    <p class="pn-help">לחיצה על קיצור דרך תפתח את הקישור. קישורים חיצוניים ייפתחו בכרטיסייה חדשה.</p>
+                    <div id="pn-shortcuts" class="pn-shortcuts"></div>
+                    <div class="pn-section-title pn-manage-title">ניהול הפריטים</div>
+                    <p class="pn-help">כאן אפשר לשנות את הסדר, להסתיר פריט או להסיר אותו. השינויים נשמרים בחשבון שלך.</p>
                     <div id="pn-items" class="pn-items"></div>
                     <div class="pn-add-panel">
                         <div class="pn-section-title">הוספת קישור קיים מהפורום</div>
