@@ -1,0 +1,23 @@
+{
+  "name": "nodebb-plugin-personal-navigation",
+  "version": "0.1.0",
+  "description": "Per-user navigation customization for NodeBB.",
+  "main": "library.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hershaleh/nodebb-plugin-personal-navigation.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "nbbpm": {
+    "compatibility": ">=4.0.0"
+  },
+  "keywords": [
+    "nodebb",
+    "plugin",
+    "navigation",
+    "personalization"
+  ]
+}
