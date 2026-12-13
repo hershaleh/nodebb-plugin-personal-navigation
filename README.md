@@ -19,15 +19,15 @@ Personal navigation shortcuts for NodeBB 4.x and newer.
 
 ## Installation
 
-Install through the NodeBB ACP or from the plugin directory:
+The repository is not assumed to be published on npm. From the NodeBB installation directory, install directly from GitHub:
 
 ```bash
-npm install nodebb-plugin-personal-navigation
+npm install git+https://github.com/hershaleh/nodebb-plugin-personal-navigation.git
 ./nodebb build
 ./nodebb restart
 ```
 
-Activate **Personal Navigation** in the ACP.
+Then activate **Personal Navigation** in the ACP.
 
 ## API
 
