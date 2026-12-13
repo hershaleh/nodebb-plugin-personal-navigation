@@ -7,14 +7,17 @@ const MAX_ITEMS = 150;
 const KEY_PREFIX = 'plugin:personal-navigation:';
 const SETTINGS_ID = 'nodebb-plugin-personal-navigation';
 
-function validUrl(url, allowExternal) {
+function validUrl(url, allowExternal, origin) {
  if (url.startsWith('//') || url.startsWith('\\\\')) return false;
  if (url.startsWith('/')) return true;
- if (!allowExternal) return false;
- try { const parsed = new URL(url); return ['http:', 'https:'].includes(parsed.protocol); }
- catch (err) { return false; }
+ try {
+  const parsed = new URL(url, origin);
+  if (!['http:', 'https:'].includes(parsed.protocol)) return false;
+  if (origin && parsed.origin === origin) return true;
+  return allowExternal;
+ } catch (err) { return false; }
 }
-function cleanItems(input, allowExternal) {
+function cleanItems(input, allowExternal, origin) {
  if (!Array.isArray(input) || input.length > MAX_ITEMS) throw new Error('[[error:invalid-data]]');
  const ids = new Set();
  return input.map((item) => {
@@ -52,7 +55,7 @@ plugin.addRoutes = async ({ router, middleware, helpers }) => {
    const allowExternalLinks = settings.allowExternalLinks === 'on';
    const savedItems = stored && Array.isArray(stored.items) ? stored.items : [];
    helpers.formatApiResponse(200, res, {
-    items: allowExternalLinks ? savedItems : savedItems.filter(item => item.kind === 'native' || String(item.url || '').startsWith('/')),
+    items: savedItems.filter(item => item.kind === 'native' || validUrl(String(item.url || ''), allowExternalLinks, `${req.protocol}://${req.get('host')}`)),
     allowExternalLinks,
    });
   } catch (err) { helpers.formatApiResponse(500, res, err); }
@@ -60,7 +63,7 @@ plugin.addRoutes = async ({ router, middleware, helpers }) => {
  routeHelpers.setupApiRoute(router, 'post', '/personal-navigation', [middleware.ensureLoggedIn], async (req, res) => {
   try {
    const settings = await meta.settings.get(SETTINGS_ID);
-   const items = cleanItems(req.body && req.body.items, settings.allowExternalLinks === 'on');
+   const items = cleanItems(req.body && req.body.items, settings.allowExternalLinks === 'on', `${req.protocol}://${req.get('host')}`);
    await db.setObject(KEY_PREFIX + req.uid, { items });
    helpers.formatApiResponse(200, res, { items });
   } catch (err) {
