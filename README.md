@@ -32,7 +32,7 @@ Activate **Personal Navigation** in the ACP.
 ## API
 
 - `GET /api/v3/plugins/personal-navigation`
-- `PUT /api/v3/plugins/personal-navigation`
+- `POST /api/v3/plugins/personal-navigation`
 
 Both routes require an authenticated user. The server validates the item count, IDs, labels, URL schemes, and field lengths.
 
