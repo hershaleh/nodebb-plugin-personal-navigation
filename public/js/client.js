@@ -81,9 +81,11 @@
     items.forEach(x=>{
      if(x.kind==='native'&&map.has(x.id)&&map.get(x.id).parent===parent)sequence.push(map.get(x.id).node);
      else if(x.kind!=='native'&&x.enabled!==false){
-      const li=make('li','pn-native-custom');li.dataset.pnCustom='1';
-      const reference=nativeNodes.find(n=>n.parent===parent);
-      const a=make('a',reference?reference.anchor.className:'',x.label);a.href=x.url;if(x.icon&&/^fa-[a-z0-9-]+$/.test(x.icon)){const icon=make('i','fa '+x.icon);icon.setAttribute('aria-hidden','true');a.prepend(icon);}
+      const li=make('li','nav-item mx-2 pn-native-custom');li.dataset.pnCustom='1';
+      const a=make('a','nav-link navigation-link d-flex gap-2 justify-content-between align-items-center',undefined);a.href=x.url;a.title=x.label;
+      const inner=make('span','d-flex gap-2 align-items-center text-nowrap truncate-open');
+      const iconWrap=make('span','');const icon=make('i','fa fa-fw '+(x.icon&&/^fa-[a-z0-9-]+$/.test(x.icon)?x.icon:'fa-link'));icon.setAttribute('aria-hidden','true');iconWrap.append(icon);
+      const label=make('span','nav-text small visible-open fw-semibold text-truncate',x.label);inner.append(iconWrap,label);a.append(inner);
       if(/^https?:\/\//i.test(x.url)){a.target='_blank';a.rel='noopener noreferrer';}
       li.appendChild(a);sequence.push(li);
      }
@@ -138,7 +140,17 @@
   request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] settings load failed',err);return status('טעינת ההגדרות נכשלה: '+err.message,true);}try{allowExternalLinks=res.allowExternalLinks===true;merge(Array.isArray(res.items)?res.items:[]);apply();render();status('ההגדרות נטענו מהחשבון שלך.');}catch(e){console.error('[personal-navigation] render failed',e);status('הטעינה נכשלה בזמן בניית הרשימה: '+(e&&e.message||e),true);}});m.querySelector('.pn-modal__close').focus();}
  function close(){const m=document.getElementById(MID);if(m){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.classList.remove('pn-modal-open');}}
  function findTheme(){return Array.from(document.querySelectorAll('#header a,#header button,nav a,nav button')).find(e=>!e.closest('#'+MID)&&theme(e));}
- function insertButton(){if(document.getElementById(BID))return true;const main=document.querySelector('#main-nav');if(!main)return false;const li=make('li','nav-item');li.dataset.pnTrigger='1';const b=make('button','nav-link btn btn-link');b.type='button';b.id=BID;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',MID);b.innerHTML='<i class="fa fa-list-ul" aria-hidden="true"></i> <span class="pn-trigger-label">התפריט שלי</span>';b.addEventListener('click',open);li.append(b);main.append(li);createModal();return true;}
+ function insertButton(){
+  if(document.getElementById(BID))return true;
+  const container=document.querySelector('nav[component="sidebar/left"] .sidebar-toggle-container');
+  if(!container)return false;
+  const li=make('div','dropend m-2 pn-personal-navigation-trigger');li.dataset.pnTrigger='1';li.title='התפריט שלי';
+  const b=make('button','nav-link d-flex gap-2 align-items-center p-2 pointer w-100 text-nowrap');b.type='button';b.id=BID;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',MID);
+  b.innerHTML='<span class="d-flex gap-2 align-items-center text-nowrap truncate-open"><span><i class="fa fa-fw fa-list-ul" aria-hidden="true"></i></span><span class="nav-text visible-open fw-semibold small pn-trigger-label">התפריט שלי</span></span>';
+  b.addEventListener('click',open);
+  const skin=container.querySelector('[component="skinSwitcher"]');
+  container.insertBefore(li,skin||container.firstChild);li.append(b);createModal();return true;
+ }
  function start(){request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] initial load failed',err);return;}try{merge(Array.isArray(res.items)?res.items:[]);apply();}catch(e){console.error('[personal-navigation] initial discovery failed',e);}});insertButton();new MutationObserver(()=>{if(!document.getElementById(BID))insertButton();}).observe(document.body,{childList:true,subtree:true});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 }());
