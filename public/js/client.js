@@ -108,7 +108,7 @@
  function add(label,url,icon){
   label=String(label||'').trim().slice(0,60);url=String(url||'').trim().slice(0,2048);if(!label||!url)return status('יש למלא גם שם וגם כתובת.',true);
   if(url.startsWith('//')||url.startsWith('\\\\'))return status('כתובת הקישור אינה תקינה.',true);
-  if(!url.startsWith('/')){if(!allowExternalLinks)return status('מנהל הפורום מאפשר קישורים פנימיים בלבד.',true);try{const p=new URL(url);if(!['http:','https:'].includes(p.protocol))throw Error();}catch(e){return status('יש להזין קישור http:// או https://',true);}}
+  if(!url.startsWith('/')){try{const p=new URL(url,location.origin);if(!['http:','https:'].includes(p.protocol))throw Error();if(p.origin!==location.origin&&!allowExternalLinks)return status('מנהל הפורום מאפשר קישורים פנימיים בלבד.',true);}catch(e){return status('יש להזין קישור http:// או https://',true);}}
   if(items.filter(x=>x.kind!=='native').length>=50)return status('אפשר להוסיף עד 50 קישורים אישיים.',true);
   items.push({id:'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),kind:'custom',label,url,icon:icon||'fa-link',enabled:true});
   document.getElementById('pn-new-label').value='';document.getElementById('pn-new-url').value='';apply();render();save();
