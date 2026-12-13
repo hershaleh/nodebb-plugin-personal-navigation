@@ -20,7 +20,7 @@
    nativeNodes.push({item,anchor:a,node:nodeOf(a),parent:nodeOf(a).parentElement});return item;
   }).filter(Boolean);
  }
- function request(method,data,cb){if(!api)return cb(Error('API unavailable'));api[method]('/plugins/personal-navigation',data||{},cb);}
+ function request(method,data,cb){if(!api)return cb(Error('API unavailable'));if(method==='get'){api.get('/plugins/personal-navigation',cb);}else{api.post('/plugins/personal-navigation',data||{},cb);}}
  function status(msg,err){const e=document.getElementById('pn-status');if(e){e.textContent=msg||'';e.classList.toggle('is-error',!!err);}}
  function save(){if(saving){saveAgain=true;return;}saving=true;status('שומר…');request('post',{items},err=>{saving=false;if(err){status('השמירה נכשלה. נסה שוב.',true);return;}if(saveAgain){saveAgain=false;save();}else status('השינויים נשמרו בחשבון שלך');});}
  function merge(stored){
