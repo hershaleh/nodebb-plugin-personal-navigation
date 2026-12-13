@@ -9,7 +9,7 @@
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);};
  function candidates(){
   const sels=['#header .navbar-nav > li > a[href], #header .navbar-nav > li > button','#header nav > ul > li > a[href], #header nav > ul > li > button','#header .nav > li > a[href], #header .nav > li > button','nav .navbar-nav > li > a[href], nav .navbar-nav > li > button','nav > ul > li > a[href], nav > ul > li > button'];
-  let all=[];sels.forEach(s=>document.querySelectorAll(s).forEach(a=>{if(!a.closest('.dropdown-menu')&&!a.closest('#'+MID)&&a.id!==BID&&!theme(a))all.push(a);}));
+  let all=[];sels.forEach(s=>document.querySelectorAll(s).forEach(a=>{if(!a.closest('.dropdown-menu')&&!a.closest('#'+MID)&&!a.closest('[data-pn-custom="1"]')&&a.id!==BID&&!theme(a))all.push(a);}));
   if(!all.length)document.querySelectorAll('#header a[href],#header button,nav a[href],nav button').forEach(a=>{const n=nodeOf(a);if(!a.closest('.dropdown-menu')&&!a.closest('#'+MID)&&a.id!==BID&&!theme(a)&&n.parentElement&&n.parentElement.matches('ul,.navbar-nav,.nav'))all.push(a);});
   const seen=new Set();return all.filter(a=>{const n=nodeOf(a);if(seen.has(n))return false;seen.add(n);return true;});
  }
