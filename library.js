@@ -55,7 +55,7 @@ plugin.addRoutes = async ({ router, middleware, helpers }) => {
             }
         });
 
-    routeHelpers.setupApiRoute(router, 'put', '/personal-navigation',
+    routeHelpers.setupApiRoute(router, 'post', '/personal-navigation',
         [middleware.ensureLoggedIn], async (req, res) => {
             try {
                 const items = cleanItems(req.body && req.body.items);
