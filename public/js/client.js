@@ -1,9 +1,9 @@
 'use strict';
 (function () {
  const BID='personal-navigation-trigger', MID='personal-navigation-modal', THEMES=['עיצובים','themes','theme'];
- let api=null, items=[], nativeNodes=[], saving=false, saveAgain=false;
+ let api=null, items=[], nativeNodes=[], saving=false, saveAgain=false, allowExternalLinks=false, selectedIcon='fa-link';
  const norm=v=>String(v||'').replace(/\s+/g,' ').trim().toLocaleLowerCase();
- const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+ const ICONS=['fa-link','fa-house','fa-user','fa-users','fa-comments','fa-comment','fa-envelope','fa-globe','fa-book','fa-bookmark','fa-star','fa-heart','fa-bell','fa-calendar','fa-clock','fa-image','fa-video','fa-music','fa-file','fa-folder','fa-download','fa-upload','fa-cloud','fa-search','fa-gear','fa-list','fa-list-ul','fa-tag','fa-tags','fa-chart-line','fa-chart-bar','fa-circle-info','fa-circle-question','fa-circle-check','fa-shield','fa-lock','fa-key','fa-wrench','fa-code','fa-terminal','fa-github','fa-youtube','fa-google','fa-whatsapp','fa-telegram','fa-phone','fa-location-dot','fa-map','fa-rss','fa-bolt','fa-lightbulb','fa-rocket','fa-gift','fa-cart-shopping','fa-store','fa-graduation-cap','fa-book-open','fa-newspaper','fa-paper-plane','fa-arrow-up-right-from-square'];\n const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
  const theme=e=>THEMES.includes(norm(e.textContent))||THEMES.includes(norm(e.getAttribute('aria-label')||e.title));
  const nodeOf=a=>a.closest('li')||a;
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);};
@@ -58,7 +58,7 @@
   const native=found.map(x=>old.has(x.id)?Object.assign({},x,{enabled:old.get(x.id).enabled!==false}):x);
   const order=(stored||[]).filter(x=>x.kind==='native').map(x=>x.id),rank=new Map(order.map((id,i)=>[id,i]));
   native.sort((a,b)=>(rank.has(a.id)?rank.get(a.id):999999)-(rank.has(b.id)?rank.get(b.id):999999));
-  const custom=(stored||[]).filter(x=>x.kind!=='native').map(x=>Object.assign({kind:'custom',enabled:true},x));
+  const custom=(stored||[]).filter(x=>x.kind!=='native').map(x=>Object.assign({kind:'custom',enabled:true,icon:'fa-link'},x));
   items=native.concat(custom);
  }
  function apply(){
@@ -82,7 +82,7 @@
      else if(x.kind!=='native'&&x.enabled!==false){
       const li=make('li','pn-native-custom');li.dataset.pnCustom='1';
       const reference=nativeNodes.find(n=>n.parent===parent);
-      const a=make('a',reference?reference.anchor.className:'',x.label);a.href=x.url;
+      const a=make('a',reference?reference.anchor.className:'',x.label);a.href=x.url;if(x.icon&&/^fa-[a-z0-9-]+$/.test(x.icon)){const icon=make('i','fa '+x.icon);icon.setAttribute('aria-hidden','true');a.prepend(icon);}
       if(/^https?:\/\//i.test(x.url)){a.target='_blank';a.rel='noopener noreferrer';}
       li.appendChild(a);sequence.push(li);
      }
@@ -104,24 +104,37 @@
   });
  }
  function move(i,d){const j=i+d;if(j<0||j>=items.length)return;[items[i],items[j]]=[items[j],items[i]];apply();render();save();}
- function add(label,url){
+ function add(label,url,icon){
   label=String(label||'').trim().slice(0,60);url=String(url||'').trim().slice(0,2048);if(!label||!url)return status('יש למלא גם שם וגם כתובת.',true);
   if(url.startsWith('//')||url.startsWith('\\\\'))return status('כתובת הקישור אינה תקינה.',true);
-  if(!url.startsWith('/')){try{const p=new URL(url);if(!['http:','https:'].includes(p.protocol))throw Error();}catch(e){return status('יש להזין קישור http:// או https://',true);}}
+  if(!url.startsWith('/')){if(!allowExternalLinks)return status('מנהל הפורום מאפשר קישורים פנימיים בלבד.',true);try{const p=new URL(url);if(!['http:','https:'].includes(p.protocol))throw Error();}catch(e){return status('יש להזין קישור http:// או https://',true);}}
   if(items.filter(x=>x.kind!=='native').length>=50)return status('אפשר להוסיף עד 50 קישורים אישיים.',true);
-  items.push({id:'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),kind:'custom',label,url,enabled:true});
+  items.push({id:'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),kind:'custom',label,url,icon:icon||'fa-link',enabled:true});
   document.getElementById('pn-new-label').value='';document.getElementById('pn-new-url').value='';apply();render();save();
+ }
+ function updateIconButton(){const b=document.getElementById('pn-icon-choice');if(b)b.innerHTML='<i class="fa '+selectedIcon+'" aria-hidden="true"></i><span>בחירת אייקון</span>';}
+ function openIconPicker(){
+  let modal=document.getElementById('pn-icon-picker');if(modal)modal.remove();
+  modal=make('div','pn-icon-picker');modal.id='pn-icon-picker';
+  const panel=make('section','pn-icon-picker__panel');
+  const header=make('header','pn-icon-picker__header');header.append(make('strong','','בחירת אייקון'));
+  const close=make('button','pn-icon-picker__close','×');close.type='button';close.addEventListener('click',()=>modal.remove());header.append(close);
+  const search=make('input','pn-icon-picker__search');search.type='search';search.placeholder='חיפוש אייקון…';
+  const grid=make('div','pn-icon-picker__grid');
+  function draw(filter){grid.replaceChildren();ICONS.filter(name=>!filter||name.includes(String(filter).toLowerCase().replace(/\\s+/g,'-'))).forEach(name=>{const b=make('button','pn-icon-option');b.type='button';b.title=name;b.setAttribute('aria-label',name);b.innerHTML='<i class="fa '+name+'"></i>';if(name===selectedIcon)b.classList.add('selected');b.addEventListener('click',()=>{selectedIcon=name;updateIconButton();modal.remove();});grid.append(b);});}
+  search.addEventListener('input',()=>draw(search.value));draw('');
+  panel.append(header,search,grid);modal.append(panel);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});document.body.append(modal);search.focus();
  }
  function createModal(){
   if(document.getElementById(MID))return;const m=make('div','pn-modal');m.id=MID;m.setAttribute('aria-hidden','true');
-  m.innerHTML='<div class="pn-modal__backdrop" data-pn-close></div><section class="pn-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="pn-modal-title" dir="rtl"><header class="pn-modal__header"><div><h2 id="pn-modal-title">התפריט שלי</h2><p>התאמה אישית של תפריט הפורום</p></div><button type="button" class="pn-modal__close" aria-label="סגירה" data-pn-close>&times;</button></header><div class="pn-modal__body"><div class="pn-section-title">פריטי התפריט המקורי</div><p class="pn-help">הסתרה ושינוי סדר משפיעים על תפריט הפורום עצמו ורק בחשבון שלך.</p><div id="pn-items" class="pn-items"></div><div class="pn-add-panel"><div class="pn-section-title">הוספת קישור אישי לתפריט</div><label for="pn-new-label">שם שיוצג</label><input id="pn-new-label" type="text" maxlength="60" placeholder="לדוגמה: האתר שלי"><label for="pn-new-url">כתובת הקישור</label><input id="pn-new-url" type="url" maxlength="2048" placeholder="https://example.com או /recent"><button type="button" id="pn-add-custom" class="pn-primary">הוסף לתפריט</button></div><div id="pn-status" class="pn-status" role="status" aria-live="polite"></div></div><footer class="pn-modal__footer"><button type="button" class="pn-secondary" data-pn-close>סיום</button></footer></section>';
+  m.innerHTML='<div class="pn-modal__backdrop" data-pn-close></div><section class="pn-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="pn-modal-title" dir="rtl"><header class="pn-modal__header"><div><h2 id="pn-modal-title">התפריט שלי</h2><p>התאמה אישית של תפריט הפורום</p></div><button type="button" class="pn-modal__close" aria-label="סגירה" data-pn-close>&times;</button></header><div class="pn-modal__body"><div id="pn-items" class="pn-items"></div><div class="pn-add-panel"><div class="pn-section-title">הוספת קישור אישי לתפריט</div><label for="pn-new-label">שם שיוצג</label><input id="pn-new-label" type="text" maxlength="60" placeholder="לדוגמה: האתר שלי"><label for="pn-new-url">כתובת הקישור</label><input id="pn-new-url" type="url" maxlength="2048" placeholder="https://example.com או /recent"><label>אייקון</label><button type="button" id="pn-icon-choice" class="pn-icon-choice"><i class="fa fa-link"></i><span>בחירת אייקון</span></button><button type="button" id="pn-add-custom" class="pn-primary">הוסף לתפריט</button></div><div id="pn-status" class="pn-status" role="status" aria-live="polite"></div></div><footer class="pn-modal__footer"><button type="button" class="pn-secondary" data-pn-close>סיום</button></footer></section>';
   document.body.append(m);m.addEventListener('click',e=>{if(e.target.closest('[data-pn-close]'))close();});
-  m.querySelector('#pn-add-custom').addEventListener('click',()=>add(m.querySelector('#pn-new-label').value,m.querySelector('#pn-new-url').value));
+  m.querySelector('#pn-add-custom').addEventListener('click',()=>add(m.querySelector('#pn-new-label').value,m.querySelector('#pn-new-url').value,selectedIcon));m.querySelector('#pn-icon-choice').addEventListener('click',openIconPicker);
   m.querySelector('#pn-new-url').addEventListener('keydown',e=>{if(e.key==='Enter')m.querySelector('#pn-add-custom').click();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('is-open'))close();});
  }
  function open(){createModal();const m=document.getElementById(MID);m.classList.add('is-open');m.setAttribute('aria-hidden','false');document.body.classList.add('pn-modal-open');status('טוען את ההגדרות…');
-  request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] settings load failed',err);return status('טעינת ההגדרות נכשלה: '+err.message,true);}try{merge(Array.isArray(res.items)?res.items:[]);apply();render();status('ההגדרות נטענו מהחשבון שלך.');}catch(e){console.error('[personal-navigation] render failed',e);status('הטעינה נכשלה בזמן בניית הרשימה: '+(e&&e.message||e),true);}});m.querySelector('.pn-modal__close').focus();}
+  request('get',{},(err,res)=>{if(err){console.error('[personal-navigation] settings load failed',err);return status('טעינת ההגדרות נכשלה: '+err.message,true);}try{allowExternalLinks=res.allowExternalLinks===true;merge(Array.isArray(res.items)?res.items:[]);apply();render();status('ההגדרות נטענו מהחשבון שלך.');}catch(e){console.error('[personal-navigation] render failed',e);status('הטעינה נכשלה בזמן בניית הרשימה: '+(e&&e.message||e),true);}});m.querySelector('.pn-modal__close').focus();}
  function close(){const m=document.getElementById(MID);if(m){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.classList.remove('pn-modal-open');}}
  function findTheme(){return Array.from(document.querySelectorAll('#header a,#header button,nav a,nav button')).find(e=>!e.closest('#'+MID)&&theme(e));}
  function insertButton(){if(document.getElementById(BID))return true;const main=document.querySelector('#main-nav');if(!main)return false;const li=make('li','nav-item');li.dataset.pnTrigger='1';const b=make('button','nav-link btn btn-link');b.type='button';b.id=BID;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',MID);b.innerHTML='<i class="fa fa-list-ul" aria-hidden="true"></i> <span class="pn-trigger-label">התפריט שלי</span>';b.addEventListener('click',open);li.append(b);main.append(li);createModal();return true;}
