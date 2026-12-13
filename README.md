@@ -1,12 +1,16 @@
 # nodebb-plugin-personal-navigation
 
-Personal navigation customization for NodeBB 4.x and newer.
+Personal navigation shortcuts for NodeBB 4.x and newer.
 
-## Current status
+## Features
 
-This is the first UI prototype. When the forum header contains a Themes / עיצובים control, the plugin adds a **התפריט שלי** button immediately before it. The button opens a responsive, right-to-left Hebrew dialog.
-
-The dialog is currently a placeholder. Personal menu editing, server-side storage per user account, and synchronization between devices are not implemented yet.
+- Adds **התפריט שלי** before the Themes / עיצובים control when it is present in the forum header.
+- Hebrew, right-to-left, responsive management dialog.
+- Add links already present in forum navigation or add custom links.
+- Reorder, hide/show, and remove entries.
+- Saves each user's list server-side in a plugin-owned database key, isolated by NodeBB user ID and synchronized across devices.
+- Authenticated API routes; guests cannot read or modify a user's list.
+- No NodeBB core files are modified.
 
 ## Compatibility
 
@@ -15,34 +19,33 @@ The dialog is currently a placeholder. Personal menu editing, server-side storag
 
 ## Installation
 
-Install the plugin from the NodeBB administration panel or from the plugin directory using npm:
+Install through the NodeBB ACP or from the plugin directory:
 
 ```bash
 npm install nodebb-plugin-personal-navigation
-```
-
-Then rebuild NodeBB assets and restart the forum:
-
-```bash
 ./nodebb build
 ./nodebb restart
 ```
 
-Activate **Personal Navigation** in the Admin Control Panel.
+Activate **Personal Navigation** in the ACP.
+
+## API
+
+- `GET /api/v3/plugins/personal-navigation`
+- `PUT /api/v3/plugins/personal-navigation`
+
+Both routes require an authenticated user. The server validates the item count, IDs, labels, URL schemes, and field lengths.
 
 ## Development
 
-The plugin uses the standard NodeBB `plugin.json` configuration:
+- `library.js` — API routes and per-user persistence
+- `public/js/client.js` — menu button and editor
+- `public/scss/main.scss` — RTL responsive styling
+- `plugin.json` — NodeBB plugin and hook registration
 
-- `public/js/client.js` — header button and dialog
-- `public/scss/main.scss` — responsive RTL styling
-- `library.js` — server-side entry point
+## Current scope
 
-No NodeBB core files are modified.
-
-## Notes
-
-The header insertion currently looks for a visible control labelled Themes, Theme, or עיצובים. Themes and custom themes may use different markup or labels, so the insertion selector may need adjustment for a particular forum.
+The dialog manages a personal shortcut list. It does not yet rewrite NodeBB's native global navigation or rearrange the original menu items for the entire forum.
 
 ## License
 
